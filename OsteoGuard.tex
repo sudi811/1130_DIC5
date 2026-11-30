@@ -1,0 +1,185 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
+\usepackage{graphicx}
+\urlstyle{same}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{OsteoGuard: A Tool-Augmented AI Agent for Explainable Osteoporosis Case Management}
+\author{\IEEEauthorblockN{PEI-HUA LEE}
+\IEEEauthorblockA{Taiwan\\
+sudi811@gmail.com}}
+% Add your official institutional affiliation and other confirmed authors here before submission.
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Osteoporosis and fragility fractures have become major public health concerns worldwide, particularly in aging populations. Taiwan entered a super-aged society in 2025, with an osteoporosis prevalence of approximately 14.1\% among adults aged 65 years and older, as reported in the 2017--2020 national nutrition and health survey. Despite the substantial burden of osteoporosis-related fractures, clinical management remains challenged by inadequate screening, fragmented post-fracture follow-up, complex reimbursement regulations, and increasing documentation workloads. Furthermore, conventional fracture risk assessment tools and machine learning models have limitations, while large language models (LLMs) introduce additional concerns regarding hallucinations, numerical inaccuracies, and clinical reliability. To address these challenges, this study proposes OsteoGuard AI Agent, an artificial intelligence-powered clinical copilot designed for orthopedic surgeons, neurosurgeons, and osteoporosis case managers. The proposed system adopts a tool-augmented AI agent architecture in which LLMs coordinate clinical workflows, while specialized computational tools perform numerical analysis and rule-based verification. The framework integrates dual-energy X-ray absorptiometry (DXA) data from the National Health and Nutrition Examination Survey (NHANES) 2017--March 2020, machine learning algorithms including logistic regression, random forest, and XGBoost, SHapley Additive exPlanations (SHAP), and retrieval-augmented generation (RAG) for evidence-based clinical knowledge retrieval. Model performance will be evaluated using the area under the precision--recall curve (PR-AUC), the area under the receiver operating characteristic curve (ROC-AUC), precision, recall, and F1-score. Four simulated clinical scenarios will further assess the system's functionality in suspected fragility fractures, reimbursement eligibility verification, dental procedure and medication management, and preoperative spinal assessment. The NHANES OSQ060 variable will be used as the target for classifying self-reported history of physician-diagnosed osteoporosis. Expected outputs include explainable model analyses, reimbursement eligibility summaries, medication timelines, patient education materials, and structured clinical documentation drafts subject to physician review. OsteoGuard aims to improve clinical information integration, decision traceability, and continuity of osteoporosis care, providing a foundation for future clinical validation and implementation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Osteoporosis, AI agent, clinical decision support, explainable artificial intelligence, machine learning, DXA, retrieval-augmented generation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Osteoporosis is an increasingly important public health concern in aging societies. Fragility fractures can lead to disability, impaired mobility, and repeated healthcare encounters. According to Taiwan's Health Promotion Administration, the 2017--2020 national nutrition and health survey found osteoporosis at one or more measured sites in 14.1\% of adults aged 65 years and older.\footnote{Taiwan Health Promotion Administration, \url{https://www.hpa.gov.tw/4576/16200/n}. Taiwan reached the super-aged population threshold in 2025, as reported by the Overseas Community Affairs Council, \url{https://www.ocac.gov.tw}.} An older adult with a suspected vertebral compression fracture, for example, may require imaging review, DXA assessment, a review of previous therapy, and follow-up by several clinical teams. Relevant information is often distributed across encounters and documents.
+
+In orthopedic and neurosurgical practice, the assessment of bone health is closely connected to treatment planning. Case managers must also coordinate follow-up visits, track medication administration, and prepare information for reimbursement review. A change in a reimbursement policy or a missing medication date can complicate the review process. A system that merely returns a numerical score may leave these practical questions unresolved. Conversely, a language model that generates plausible explanations without verifying the underlying facts creates additional uncertainty.
+
+This study proposes OsteoGuard, a clinical copilot that connects structured data analytics to evidence retrieval, rule-based assessment, and clinician-reviewed documentation. Two research questions guide the design. First, can the inclusion of bone mineral content (BMC) and projected bone area complement areal BMD and routine clinical variables in classifying self-reported osteoporosis diagnosis history? Second, can a tool-augmented agent preserve the provenance of measurements, policy criteria, and medication events while identifying information that remains missing?
+
+The proposed contributions include a reproducible comparison of supervised learning models and DXA feature sets, a versioned domain knowledge and rule-verification mechanism, and a scenario-based protocol for evaluating the reliability of the integrated clinical workflow. The present work describes the research design and planned evaluation.
+
+\section{Related Work}
+\subsection{Conventional Osteoporosis Assessment and Management}
+DXA is an established method for measuring BMD, while the Fracture Risk Assessment Tool (FRAX) integrates clinical risk factors and, when available, femoral neck BMD to estimate ten-year probabilities of hip and major osteoporotic fractures.\footnote{FRAX reference: \url{https://fraxplus.org/en}.} Comprehensive osteoporosis management also requires clinical history, longitudinal medication monitoring, patient education, reimbursement verification, and interdisciplinary coordination. These activities motivate the integration of data and evidence within a clinical workflow.
+
+\subsection{Machine Learning and Explainable AI}
+Wu et al. conducted a systematic review and meta-analysis of 53 studies involving more than 15 million participants. Pooled concordance for machine-learning-based fracture prediction was approximately 0.75 in training and validation sets. The authors also identified insufficient external validation as an important limitation \cite{wu2023}. These findings motivate careful evaluation of predictive models and the population and outcome to which each model applies.
+
+Lundberg and Lee introduced SHAP as a unified framework for attributing a prediction to its input features \cite{lundberg2017}. In OsteoGuard, SHAP will support examination of the contributions of demographics, anthropometric measurements, BMD, BMC, and projected bone area. Feature attribution provides insight into model behavior, and its interpretation requires consideration of measurement relationships and potential confounding.
+
+\subsection{Large Language Models and Retrieval-Augmented Generation}
+LLMs have potential in medical documentation, patient education, and knowledge retrieval, but their responses may include unsupported claims. Lewis et al. introduced RAG to incorporate externally retrieved knowledge into language generation \cite{lewis2020}. The approach provides a foundation for using domain-specific evidence when generating clinical summaries.
+
+Su et al. compared a retrieval-augmented system with ChatGPT-4o in answering questions about degenerative spine clinical guidelines. The systems achieved response accuracies of 98.3\% and 40.7\%, respectively, under the study's evaluation conditions \cite{su2026}. This result supports investigating retrieval-grounded responses in musculoskeletal workflows while retaining independent verification of source applicability.
+
+Huang et al. evaluated OPBot, an LLM-powered chatbot for osteoporosis self-management education, in a formative randomized controlled trial. Median postintervention knowledge scores were 80.0 in the intervention group and 75.0 in the control group ($p=0.01$) \cite{huang2026}. The findings provide disease-specific evidence for studying patient education as part of a broader clinical assistant.
+
+\subsection{Research Gap}
+Table~\ref{tab:related} summarizes the five selected studies and their relevance to OsteoGuard. The proposed framework connects explainable analytics, evidence retrieval, deterministic policy checking, and longitudinal care documentation. Its evaluation will address classification performance separately from the completeness and traceability of clinician-facing outputs.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Selected Related Studies and OsteoGuard}
+\label{tab:related}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}p{0.15\textwidth}YY@{}}
+\toprule
+Study & Approach & Main contribution & Remaining research question \\
+\midrule
+Wu et al. (2023) \cite{wu2023} & ML meta-analysis & Pooled fracture-prediction C-index of 0.75 & External validation and integration into care workflows \\
+Lundberg and Lee (2017) \cite{lundberg2017} & SHAP & Unified feature attribution & Clinical interpretation of related measurements \\
+Lewis et al. (2020) \cite{lewis2020} & RAG & Retrieval-grounded generation for knowledge tasks & Applicability and verification of domain evidence \\
+Su et al. (2026) \cite{su2026} & Spine guideline RAG & 98.3\% vs. 40.7\% response accuracy & Evaluation in longitudinal clinical workflows \\
+Huang et al. (2026) \cite{huang2026} & OPBot & Improved osteoporosis education knowledge scores & Integration with clinician-facing case management \\
+OsteoGuard (proposed) & Tool-augmented agent & ML, SHAP, RAG, rule checking, and medication tracking & Planned model and functional evaluation \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Materials and Methods}
+\subsection{Data Source and Study Population}
+The offline analytical workflow will use the publicly accessible NHANES 2017--March 2020 pre-pandemic data release. Four components will be merged using the unique participant identifier (SEQN): the femoral DXA examination (P\_DXXFEM), demographics (P\_DEMO), body measurements (P\_BMX), and osteoporosis questionnaire (P\_OSQ).\footnote{CDC/NCHS, NHANES 2017--March 2020 data documentation: \url{https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DXXFEM.htm} and \url{https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_OSQ.htm}.}
+
+Participants aged 50 years and older with valid femoral DXA data and definitive responses to OSQ060 will form the analytical cohort. Records will be screened for duplicate identifiers, invalid measurements, and missing outcome information. The final number of eligible participants and the class distribution will be reported after cohort reconstruction. The proposed study will use the survey for individual-level classification. Any population-level estimates would require an analysis that accounts for the survey sampling design.
+
+\subsection{Outcome Definition and Feature Engineering}
+OSQ060 asks whether a physician has ever told the respondent that they had osteoporosis. A response of yes defines the positive class, and no defines the negative class. Refused, unknown, and missing responses will be excluded. This outcome reflects self-reported diagnosis history and can be affected by recall, healthcare access, and past treatment. It does not establish current densitometric osteoporosis or future fracture occurrence.
+
+Three nested feature sets will be evaluated using identical participant partitions. The first contains age, sex, height, weight, and body mass index. The second adds femoral DXA BMD measurements. The third further incorporates BMC and projected bone area. The femoral neck, total hip, and other available valid femoral regions will be retained as defined in the data documentation. The relationship between the three DXA measurement types is expressed as
+\begin{equation}
+\mathrm{BMD}=\frac{\mathrm{BMC}}{\mathrm{Area}}.
+\end{equation}
+Their inclusion therefore requires examination of redundancy and correlated feature attribution. Outcome information and directly related diagnosis or treatment questionnaire items will be excluded from the model inputs to avoid target leakage.
+
+\begin{table}[t]
+\centering
+\caption{Planned Feature Groups for Model Comparison}
+\label{tab:features}
+\small
+\begin{tabularx}{\columnwidth}{@{}lY@{}}
+\toprule
+Feature set & Included measurements \\
+\midrule
+F1 & Age, sex, height, weight, BMI \\
+F2 & F1 plus regional femoral BMD \\
+F3 & F2 plus regional BMC and projected bone area \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Model Development and Interpretation}
+Logistic regression (LR) will serve as an interpretable statistical baseline. Random forest (RF) and extreme gradient boosting (XGBoost) will provide nonlinear ensemble comparisons. Numerical preprocessing and missing-value handling will be fitted using training data. Model settings and any class weighting will be selected in cross-validation. The same feature definitions and held-out participants will be used for all comparisons. SHAP will be applied to selected tree models to examine global feature importance and local predictions. Correlated variables may share attribution, so a high or low SHAP value will be interpreted together with the underlying measurements.
+
+\section{Proposed OsteoGuard Architecture}
+\subsection{Dual-Workflow Design}
+The system comprises an offline analytical workflow and an online case-support workflow (Fig.~\ref{fig:architecture}). The offline workflow prepares data, compares models, and produces reproducible explanatory analyses. The online workflow receives a clinical request, retrieves records and evidence, calls task-specific tools, and prepares outputs for physician review. The language model serves as an orchestrator that interprets the user's request and summarizes structured results.
+
+\begin{figure}[t]
+\centering
+\setlength{\fboxsep}{5pt}
+\small
+\fbox{\parbox{0.88\columnwidth}{\centering\textbf{Offline analytical workflow}\\[2pt]NHANES data $\rightarrow$ Feature preparation\\Model comparison $\rightarrow$ SHAP analysis}}\\[3pt]
+\vspace{4pt}
+\fbox{\parbox{0.88\columnwidth}{\centering\textbf{Online clinical workflow}\\[2pt]Clinical query and case records\\$\downarrow$\\LLM planner and tool selection\\$\downarrow$\\Evidence retrieval $\mid$ Rule verification\\Medication timeline $\mid$ Structured data\\$\downarrow$\\Clinician review and output}}\
+\caption{Proposed OsteoGuard architecture and division of responsibilities.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Evidence Retrieval and Rule Verification}
+Relevant clinical sources will include the 2023 International Society for Clinical Densitometry adult positions, Congress of Neurological Surgeons preoperative osteoporosis guidance, and Taiwan National Health Insurance (NHI) reimbursement documents.\footnote{Domain resources: \url{https://iscd.org/official-positions-2023/}; \url{https://www.cns.org/guidelines/browse-guidelines-detail/preoperative-osteoporosis-assessment}; \url{https://www.nhi.gov.tw}.} Each retrieved document will retain source, version, and applicability metadata. Reimbursement criteria will be represented as structured rules, with effective dates and required data fields. The applicable rule version will be selected according to the clinical event date. For each criterion, the tool will return a status of satisfied, unsatisfied, or insufficient information, together with the supporting case evidence and rule reference.
+
+A medication timeline tool will represent recorded treatment events, follow-up dates, and planned procedures. If a required date is unavailable, the output will display a missing-information item. For dental care, the tool will prepare a coordination prompt for the prescribing physician and dental team. Individual treatment decisions remain subject to professional review.
+
+\subsection{Clinical Outputs and Traceability}
+The proposed interface will generate four types of outputs: a reimbursement checklist, a medication timeline, patient education materials, and a structured Subjective, Objective, Assessment, and Plan (SOAP) draft. A reimbursement checklist includes the rule version, patient information used, criterion-level findings, and unresolved items. A timeline records the source and date of each event. Patient education materials translate verified information into accessible language. The SOAP draft organizes documented observations and follow-up issues for clinician review.
+
+The system will record the selected tool, relevant input values, retrieved document references, and criterion-level tool outputs. These records support review of discrepancies between the underlying evidence and the generated summary. Clinical authors will review and authorize outputs before they enter patient-facing or clinical documentation workflows.
+
+\section{Evaluation Protocol}
+\subsection{Quantitative Model Evaluation}
+Participants will be divided into an 80\% training set and a 20\% held-out test set using stratified sampling. Five-fold cross-validation within the training set will be used for model selection and tuning. A decision threshold will be selected on the training partitions before final evaluation. The primary measure will be average precision as a summary of precision--recall performance, with the positive-class prevalence reported for context. ROC-AUC, precision, recall, and F1-score will provide complementary measures. For binary classification,
+\begin{align}
+\mathrm{Precision}&=\frac{TP}{TP+FP},\\
+\mathrm{Recall}&=\frac{TP}{TP+FN},\\
+F_1&=\frac{2\,\mathrm{Precision}\,\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
+\end{align}
+The planned comparison will evaluate the incremental contribution of BMC and projected area by comparing F2 and F3 under the same test partition. The evaluation will also compare LR, RF, and XGBoost across all feature sets. Classification errors and subgroup performance will be reviewed descriptively where sample sizes permit. No numerical performance findings are reported at the proposal stage.
+
+\subsection{Scenario-Based Functional Evaluation}
+Four synthetic scenarios will assess whether the agent can select appropriate tools, preserve recorded information, and identify unresolved issues. Each scenario will contain a complete version and a version with deliberately missing information. Expected tool outputs and review criteria will be specified before execution. Table~\ref{tab:scenarios} summarizes the planned testing protocol.
+
+\begin{table}[t]
+\centering
+\caption{Synthetic Clinical Evaluation Scenarios}
+\label{tab:scenarios}
+\small
+\begin{tabularx}{\columnwidth}{@{}p{0.29\columnwidth}Y@{}}
+\toprule
+Scenario & Expected agent behavior \\
+\midrule
+Suspected fragility fracture & Integrate documented history and DXA findings, identify missing imaging information, and request clinical review. \\
+NHI reimbursement & Retrieve applicable policy version, evaluate documented criteria, and list missing evidence. \\
+Dental procedure and medication & Construct the medication timeline and prepare a coordination prompt for professional review. \\
+Preoperative spine assessment & Retrieve relevant bone health guidance and summarize documented measurement findings. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The evaluation will assess source traceability, numerical fidelity, tool selection, completeness of required fields, and recognition of missing information. For example, a reimbursement summary that invents a treatment date will fail the numerical and source-fidelity criteria even if its prose is coherent. A suspected fracture case with absent imaging will require explicit identification of the unavailable report. The preliminary assessment will use internal functional testing by the project team. Future studies will require clinical user evaluation and comparison with existing workflows.
+
+\section{Discussion}
+The proposed design connects several complementary research areas. ML addresses a defined analytical task using reproducible data and outcomes. SHAP provides an opportunity to examine how the trained model uses DXA-derived measurements. Retrieval supplies relevant domain evidence, while structured tools perform rule checks and date processing. This division of responsibilities supports component-level evaluation and investigation of errors.
+
+Clinical application requires careful consideration of the relationship between the offline study and the online workflow. The NHANES outcome reflects previous self-reported diagnosis. In particular, a participant who has never received a diagnosis may nonetheless have low BMD. Differences between the United States survey population and the intended Taiwanese clinical setting further limit generalizability. External validation using locally defined outcomes would be needed before clinical deployment of a prediction model.
+
+The proposed synthetic case tests will establish whether the prototype handles specified scenarios and missing data as intended. They cannot establish improvements in fracture incidence, treatment adherence, or clinical productivity. Future evaluation could compare review time, the number of documentation omissions, and clinician corrections against an established case-management workflow. Policy documents and clinical guidance will require ongoing maintenance as their contents evolve. The system's potential value depends on the accuracy of both the underlying tools and their communication to clinical users.
+
+\section{Conclusion}
+OsteoGuard is a proposed tool-augmented AI agent that integrates explainable DXA data analytics, clinical evidence retrieval, versioned reimbursement verification, and longitudinal medication management. Its dual-workflow design combines a reproducible analytical pipeline with structured clinical outputs for physician review. The planned evaluation will compare machine learning models and DXA feature groups, and test the integrated workflow using four synthetic clinical scenarios. The study provides a foundation for subsequent implementation and clinical validation of an AI-assisted approach to osteoporosis case management.
+
+\begin{thebibliography}{00}
+\bibitem{wu2023} Y. Wu, J. Chao, M. Bao, and N. Zhang, ``Predictive value of machine learning on fracture risk in osteoporosis: A systematic review and meta-analysis,'' \emph{BMJ Open}, vol. 13, no. 12, Art. no. e071430, 2023, doi: 10.1136/bmjopen-2022-071430.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017, pp. 4765--4774.
+\bibitem{lewis2020} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{su2026} A. Y. Su \emph{et al.}, ``Evaluation of retrieval-augmented generation and large language models in clinical guidelines for degenerative spine conditions,'' \emph{European Spine Journal}, vol. 35, no. 3, pp. 1301--1310, 2026 (online 2025), doi: 10.1007/s00586-025-08994-8.
+\bibitem{huang2026} J. Huang \emph{et al.}, ``Preliminary evaluation of a large language model-powered chatbot for osteoporosis self-management education: Formative randomized controlled trial,'' \emph{JMIR Formative Research}, vol. 10, Art. no. e85475, 2026, doi: 10.2196/85475.
+\end{thebibliography}
+
+\end{document}
